@@ -1,0 +1,312 @@
+/*
+  ============================================================
+  Custom Header — a complete visual revamp for Dawn's header
+  ------------------------------------------------------------
+  Layers purely on top of Dawn's existing markup, grid layout,
+  settings and JS (sticky-header). No structural changes, so
+  every theme-editor setting keeps working.
+
+  Design language:
+    • Frosted-glass sticky bar with a soft elevation shadow
+    • Shrink-on-scroll (padding + logo) for a compact sticky state
+    • Uppercase, tracked nav links with a center-out underline
+    • Circular, tactile icon buttons with hover halos
+    • Gradient-accent cart badge with a pop-in animation
+    • Refined, rounded dropdown / mega-menu panels
+  ============================================================
+*/
+
+.header-wrapper {
+  /* Tunable tokens — tweak these to re-skin the whole header */
+  --ch-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ch-speed: 0.35s;
+  --ch-accent: rgb(var(--color-base-accent-1));
+  --ch-fg: rgb(var(--color-foreground));
+  --ch-radius: 1.4rem;
+  --ch-halo: rgba(var(--color-foreground), 0.06);
+  --ch-hairline: rgba(var(--color-foreground), 0.08);
+
+  position: relative;
+  transition: background-color var(--ch-speed) var(--ch-ease),
+    box-shadow var(--ch-speed) var(--ch-ease),
+    backdrop-filter var(--ch-speed) var(--ch-ease);
+  -webkit-backdrop-filter: saturate(140%) blur(0);
+  backdrop-filter: saturate(140%) blur(0);
+}
+
+/* Refined hairline separator instead of Dawn's hard border */
+.header-wrapper--border-bottom {
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 0 var(--ch-hairline);
+}
+
+/* ------------------------------------------------------------
+   1. Frosted-glass sticky state
+   The sticky-header JS toggles these classes on .section-header.
+   ------------------------------------------------------------ */
+.section-header.shopify-section-header-sticky .header-wrapper,
+.section-header.scrolled-past-header .header-wrapper {
+  background-color: rgba(var(--color-background), 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  box-shadow: 0 1px 0 0 var(--ch-hairline), 0 12px 34px -18px rgba(var(--color-foreground), 0.28);
+}
+
+/* ------------------------------------------------------------
+   2. Layout & shrink-on-scroll
+   ------------------------------------------------------------ */
+.header {
+  align-items: center;
+  transition: padding-top var(--ch-speed) var(--ch-ease),
+    padding-bottom var(--ch-speed) var(--ch-ease);
+}
+
+@media screen and (min-width: 990px) {
+  .section-header.scrolled-past-header .header {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+}
+
+/* ------------------------------------------------------------
+   3. Logo
+   ------------------------------------------------------------ */
+.header__heading-logo,
+.header__heading-link .h2 {
+  transition: transform var(--ch-speed) var(--ch-ease),
+    opacity var(--ch-speed) var(--ch-ease);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.header--middle-center .header__heading-logo,
+.header--top-center .header__heading-logo {
+  transform-origin: center;
+}
+
+.header__heading-link:hover .header__heading-logo,
+.header__heading-link:hover .h2 {
+  opacity: 0.78;
+}
+
+@media screen and (min-width: 990px) {
+  .section-header.scrolled-past-header .header__heading-logo,
+  .section-header.scrolled-past-header .header__heading-link .h2 {
+    transform: scale(0.88);
+  }
+}
+
+/* ------------------------------------------------------------
+   4. Navigation links — uppercase, tracked, center-out underline
+   ------------------------------------------------------------ */
+.header__menu-item {
+  position: relative;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ch-fg);
+  transition: color var(--ch-speed) var(--ch-ease);
+}
+
+/* Kill Dawn's default text-decoration underline on hover */
+.header__menu-item span {
+  text-decoration: none !important;
+  text-underline-offset: 0 !important;
+}
+
+.header__inline-menu .header__menu-item:hover,
+.header__inline-menu .header__menu-item:focus-visible {
+  color: var(--ch-accent);
+}
+
+.header__menu-item::after {
+  content: '';
+  position: absolute;
+  left: 1.2rem;
+  right: 1.2rem;
+  bottom: 0.2rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ch-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--ch-speed) var(--ch-ease);
+}
+
+/* Summaries reserve space for the caret on the right */
+summary.header__menu-item::after {
+  right: 2.7rem;
+}
+
+.header__inline-menu .header__menu-item:hover::after,
+.header__inline-menu .header__menu-item:focus-visible::after,
+.header__inline-menu .header__active-menu-item::after,
+.header__inline-menu .list-menu__item--active::after {
+  transform: scaleX(1);
+}
+
+/* Caret animation on dropdown/mega summaries */
+.header__inline-menu .header__menu-item .icon-caret {
+  transition: transform var(--ch-speed) var(--ch-ease);
+}
+.header__inline-menu details[open] > .header__menu-item .icon-caret {
+  transform: rotate(180deg);
+}
+
+/* ------------------------------------------------------------
+   5. Dropdown & mega-menu panels
+   ------------------------------------------------------------ */
+.header__submenu.list-menu__submenu {
+  border: 1px solid var(--ch-hairline);
+  border-radius: var(--ch-radius);
+  box-shadow: 0 24px 48px -24px rgba(var(--color-foreground), 0.35);
+  padding: 1rem 0.6rem;
+  overflow: hidden;
+}
+
+.mega-menu__content {
+  border: 1px solid var(--ch-hairline);
+  border-top: 0;
+  border-radius: 0 0 var(--ch-radius) var(--ch-radius);
+  box-shadow: 0 24px 48px -24px rgba(var(--color-foreground), 0.35);
+}
+
+/* Rounded, cushioned submenu links */
+.header__submenu .header__menu-item {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-weight: 500;
+  border-radius: 0.8rem;
+  transition: background-color var(--ch-speed) var(--ch-ease),
+    color var(--ch-speed) var(--ch-ease);
+}
+.header__submenu .header__menu-item::after {
+  display: none;
+}
+.header__submenu .header__menu-item:hover {
+  background-color: var(--ch-halo);
+  color: var(--ch-accent);
+}
+
+/* ------------------------------------------------------------
+   6. Icon buttons — circular tactile targets with hover halos
+   ------------------------------------------------------------ */
+.header__icons {
+  gap: 0.4rem;
+}
+
+.header__icon {
+  position: relative;
+  height: 4.4rem;
+  width: 4.4rem;
+  border-radius: 50%;
+  transition: background-color var(--ch-speed) var(--ch-ease),
+    transform var(--ch-speed) var(--ch-ease);
+}
+
+.header__icon:not(.header__icon--summary):hover,
+.header__icon summary:hover,
+.header__icon.header__icon--cart:hover {
+  background-color: var(--ch-halo);
+}
+
+.header__icon:hover {
+  transform: translateY(-1px);
+}
+
+.header__icon:active {
+  transform: translateY(0) scale(0.94);
+}
+
+.header__icon .svg-wrapper,
+.header__icon svg {
+  height: 2.2rem;
+  width: 2.2rem;
+  transition: transform var(--ch-speed) var(--ch-ease);
+}
+
+.header__icon--cart:hover .svg-wrapper {
+  transform: scale(1.05);
+}
+
+/* ------------------------------------------------------------
+   7. Cart count badge — gradient accent pill with a pop-in
+   ------------------------------------------------------------ */
+.cart-count-bubble {
+  top: 0.4rem;
+  right: 0.2rem;
+  min-width: 1.9rem;
+  height: 1.9rem;
+  padding: 0 0.5rem;
+  border-radius: 1rem;
+  background: var(--gradient-base-accent-1, var(--ch-accent));
+  color: rgb(var(--color-base-solid-button-labels));
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  box-shadow: 0 0 0 2px rgb(var(--color-background)), 0 4px 10px -3px rgba(var(--color-foreground), 0.5);
+  animation: ch-badge-pop 0.4s var(--ch-ease) both;
+}
+
+@keyframes ch-badge-pop {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ------------------------------------------------------------
+   8. Localization selectors
+   ------------------------------------------------------------ */
+.header-localization .localization-form__select {
+  border-radius: 999px;
+  transition: background-color var(--ch-speed) var(--ch-ease);
+}
+.header-localization .localization-form__select:hover {
+  background-color: var(--ch-halo);
+}
+
+/* ------------------------------------------------------------
+   9. Mobile — drawer trigger + tighter rhythm
+   ------------------------------------------------------------ */
+.header__icon--menu {
+  border-radius: 50%;
+  transition: background-color var(--ch-speed) var(--ch-ease);
+}
+.header__icon--menu:hover {
+  background-color: var(--ch-halo);
+}
+
+@media screen and (max-width: 749px) {
+  .header {
+    padding-top: 1.2rem;
+    padding-bottom: 1.2rem;
+  }
+  .header__menu-item {
+    font-size: 1.6rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+/* ------------------------------------------------------------
+   10. Respect reduced-motion preferences
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .header-wrapper,
+  .header,
+  .header__heading-logo,
+  .header__menu-item,
+  .header__menu-item::after,
+  .header__icon,
+  .header__icon .svg-wrapper,
+  .cart-count-bubble {
+    transition: none !important;
+    animation: none !important;
+  }
+}
